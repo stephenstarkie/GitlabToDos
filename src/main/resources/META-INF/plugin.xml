@@ -6,10 +6,45 @@
 
     <depends>com.intellij.modules.platform</depends>
 
-    <resource-bundle>messages.MyBundle</resource-bundle>
-
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.stephenstarkie.gitlabtodos.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.stephenstarkie.gitlabtodos.startup.MyProjectActivity" />
+        <applicationConfigurable
+                instance="com.github.stephenstarkie.gitlabtodos.settings.AppSettingsConfigurable"
+                displayName="GitLab TODOs"/>
+        <toolWindow
+                id="GitLab Issues"
+                anchor="bottom"
+                canCloseContents="true"
+                factoryClass="com.github.stephenstarkie.gitlabtodos.toolWindow.GitLabIssueToolWindowFactory"/>
+        <intentionAction>
+            <language/>
+            <className>com.github.stephenstarkie.gitlabtodos.intentions.CreateGitLabIssueFromTodoIntention</className>
+            <category>GitLab TODOs</category>
+            <descriptionDirectoryName>CreateGitLabIssueFromTodoIntention</descriptionDirectoryName>
+            <skipBeforeAfter>true</skipBeforeAfter>
+        </intentionAction>
+        <intentionAction>
+            <language/>
+            <className>com.github.stephenstarkie.gitlabtodos.intentions.OpenGitLabIssueInIdeIntention</className>
+            <category>GitLab TODOs</category>
+            <descriptionDirectoryName>OpenGitLabIssueInIdeIntention</descriptionDirectoryName>
+            <skipBeforeAfter>true</skipBeforeAfter>
+        </intentionAction>
     </extensions>
+
+    <actions>
+        <action
+                id="com.github.stephenstarkie.gitlabtodos.CreateGitLabIssueFromTodoAction"
+                class="com.github.stephenstarkie.gitlabtodos.actions.CreateGitLabIssueFromTodoAction"
+                text="Create GitLab Issue from TODO"
+                description="Create a GitLab issue from the TODO comment on the current line">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+        <action
+                id="com.github.stephenstarkie.gitlabtodos.OpenGitLabIssueInIdeAction"
+                class="com.github.stephenstarkie.gitlabtodos.actions.OpenGitLabIssueInIdeAction"
+                text="Open GitLab Issue in IDE"
+                description="Open the GitLab issue referenced on the current line inside the IDE">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
