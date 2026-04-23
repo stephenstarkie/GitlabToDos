@@ -4,7 +4,6 @@ import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 
-// GitLab #169: Once more unto the todo
 class CreateGitLabIssueFromTodoAction : AnAction() {
     override fun update(event: AnActionEvent) {
         event.presentation.isEnabledAndVisible =
