@@ -18,6 +18,13 @@ jobs:
       matrix:
         rider: ['2026.1.5.5', '2026.2.6', '2026.3.2.1']
     steps:
+      # A Rider SDK is over 4 GB compressed. Older targets need a second SDK.
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
+        with:
+          tool-cache: false
+          large-packages: false
+          docker-images: false
+          swap-storage: false
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -26,6 +33,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-disabled: true
       - name: Test and verify the distribution
         run: ./gradlew --no-configuration-cache test buildPlugin verifyPluginStructure verifyPlugin -PverifyRider=${{ matrix.rider }}
       - uses: actions/upload-artifact@v6

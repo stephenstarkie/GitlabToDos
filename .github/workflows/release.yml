@@ -21,6 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     environment: marketplace
     steps:
+      # A Rider SDK is over 4 GB compressed. Older targets need a second SDK.
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
+        with:
+          tool-cache: false
+          large-packages: false
+          docker-images: false
+          swap-storage: false
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
