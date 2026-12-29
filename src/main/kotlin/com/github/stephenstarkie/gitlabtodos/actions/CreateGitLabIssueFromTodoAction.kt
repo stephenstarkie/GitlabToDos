@@ -12,7 +12,6 @@ class CreateGitLabIssueFromTodoAction : AnAction() {
                 event.getData(CommonDataKeys.VIRTUAL_FILE) != null
     }
 
-    // GitLab #170: How doe shti work
     override fun actionPerformed(event: AnActionEvent) {
         val project = event.getData(CommonDataKeys.PROJECT) ?: return
         val editor = event.getData(CommonDataKeys.EDITOR) ?: return

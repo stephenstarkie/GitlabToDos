@@ -4,3 +4,12 @@
 .intellijPlatform
 .kotlin
 build
+
+# Local Marketplace signing material
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+.env
+.env.*

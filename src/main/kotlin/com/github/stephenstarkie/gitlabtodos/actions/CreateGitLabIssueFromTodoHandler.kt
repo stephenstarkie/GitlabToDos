@@ -6,6 +6,7 @@ import com.github.stephenstarkie.gitlabtodos.gitlab.GitLabIssueDescription
 import com.github.stephenstarkie.gitlabtodos.gitlab.GitLabIssueRequest
 import com.github.stephenstarkie.gitlabtodos.gitlab.GitLabProjectUrl
 import com.github.stephenstarkie.gitlabtodos.gitlab.GitLabService
+import com.github.stephenstarkie.gitlabtodos.gitlab.isValidBaseUrl
 import com.github.stephenstarkie.gitlabtodos.settings.AppSettings
 import com.github.stephenstarkie.gitlabtodos.settings.SecretStore
 import com.github.stephenstarkie.gitlabtodos.todo.IssueCommentRewriter
@@ -34,18 +35,20 @@ object CreateGitLabIssueFromTodoHandler {
         }
 
         val settings = service<AppSettings>().state
-        val token = service<SecretStore>().getGitLabToken()
-        val validationError = validateSettings(settings.gitLabBaseUrl, settings.projectIdOrPath, token)
-        if (validationError != null) {
-            showError(project, validationError)
-            return
-        }
-
+        val stamp = document.modificationStamp
         ApplicationManager.getApplication().executeOnPooledThread {
+            val token = service<SecretStore>().getGitLabToken()
+            val validationError = validateSettings(settings.gitLabBaseUrl, settings.projectIdOrPath, token)
+            if (validationError != null) {
+                showError(project, validationError)
+                return@executeOnPooledThread
+            }
+
             createIssueAndRewriteComment(
                 project = project,
                 file = file,
                 document = document,
+                stamp = stamp,
                 lineIndex = lineIndex,
                 todoText = todoLine.text,
                 replacement = { issueIid -> IssueCommentRewriter.replacementFor(todoLine, issueIid) },
@@ -61,6 +64,7 @@ object CreateGitLabIssueFromTodoHandler {
         project: Project,
         file: VirtualFile,
         document: Document,
+        stamp: Long,
         lineIndex: Int,
         todoText: String,
         replacement: (Long) -> String,
@@ -99,6 +103,13 @@ object CreateGitLabIssueFromTodoHandler {
             }
 
         ApplicationManager.getApplication().invokeLater {
+            if (project.isDisposed) return@invokeLater
+            if (document.modificationStamp != stamp || !document.isWritable) {
+                Messages.showWarningDialog(project,
+                    "Created GitLab #${issue.iid}. The file changed or is read-only, so the TODO was left in place.",
+                    "GitLab TODOs")
+                return@invokeLater
+            }
             WriteCommandAction.runWriteCommandAction(project, "Create GitLab Issue from TODO", null, Runnable {
                 val startOffset = document.getLineStartOffset(lineIndex)
                 val endOffset = document.getLineEndOffset(lineIndex)
@@ -125,6 +136,7 @@ object CreateGitLabIssueFromTodoHandler {
 
     private fun validateSettings(baseUrl: String, projectIdOrPath: String, token: String?): String? = when {
         baseUrl.isBlank() -> "GitLab base URL is not configured."
+        !isValidBaseUrl(baseUrl) -> "Enter an HTTPS GitLab URL without credentials, query or fragment."
         projectIdOrPath.isBlank() -> "GitLab project ID or project path is not configured."
         token.isNullOrBlank() -> "GitLab private token is not configured."
         else -> null

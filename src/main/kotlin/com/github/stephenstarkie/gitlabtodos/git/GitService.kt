@@ -17,7 +17,7 @@ class GitService {
         val relativeFilePath = filePath.relativeTo(Path(rootPath)).toString().replace(File.separatorChar, '/')
         val webProjectUrl = gitLabProjectUrl?.takeIf { it.isNotBlank() }
             ?: GitRemoteUrlConverter.toWebProjectUrl(remoteUrl, null)
-            ?: error("Could not convert Git remote URL to a GitLab web URL: $remoteUrl")
+            ?: error("Could not convert Git remote URL to a GitLab web URL.")
 
         GitInfo(
             rootPath = rootPath,
@@ -36,7 +36,7 @@ class GitService {
         val workDir = filePath.parent.toFile()
         val remoteUrl = runGit(workDir, "remote", "get-url", "origin")
         GitRemoteUrlConverter.toWebProjectUrl(remoteUrl, null)
-            ?: error("Could not convert Git remote URL to a GitLab web URL: $remoteUrl")
+            ?: error("Could not convert Git remote URL to a GitLab web URL.")
     }
 
     private fun runGit(workDir: File, vararg args: String): String {

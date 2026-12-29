@@ -16,8 +16,6 @@ class GitLabIssueToolWindowService(private val project: Project) {
     fun openIssue(issueIid: Long, issueUrl: String) {
         val toolWindow = ToolWindowManager.getInstance(project).getToolWindow(TOOL_WINDOW_ID)
             ?: error("GitLab Issues tool window is not registered.")
-        toolWindow.isAvailable = true
-        toolWindow.setToHideOnEmptyContent(true)
 
         val contentManager = toolWindow.contentManager
         val displayName = "#$issueIid"
@@ -29,7 +27,11 @@ class GitLabIssueToolWindowService(private val project: Project) {
             return
         }
 
+        // Construct JCEF before changing the tool-window state. If JCEF is unavailable, the caller can
+        // report the problem without leaving an empty tool window configured to hide itself.
         val browser = JBCefBrowser(issueUrl)
+        toolWindow.isAvailable = true
+        toolWindow.setToHideOnEmptyContent(true)
         val openInBrowserButton = JButton("Open in Browser").apply {
             addActionListener { BrowserUtil.browse(issueUrl) }
         }

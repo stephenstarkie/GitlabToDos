@@ -11,7 +11,7 @@ object GitRemoteUrlConverter {
             return null
         }
 
-        parseHttpRemote(trimmed)?.let { return it }
+        if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) return parseHttpRemote(trimmed)
         parseSshRemote(trimmed, gitLabBaseUrl)?.let { return it }
         return null
     }
@@ -21,8 +21,10 @@ object GitRemoteUrlConverter {
         if (uri.scheme != "http" && uri.scheme != "https") {
             null
         } else {
-            val path = stripGitSuffix(uri.path.trim('/'))
-            "${uri.scheme}://${uri.authority}/$path"
+            val host = uri.host ?: return null
+            val path = stripGitSuffix(uri.rawPath.trim('/'))
+            val port = if (uri.port == -1) "" else ":${uri.port}"
+            "${uri.scheme}://$host$port/$path"
         }
     } catch (_: Exception) {
         null
