@@ -6,13 +6,13 @@ import com.github.stephenstarkie.gitlabtodos.gitlab.GitLabProjectUrl
 import com.github.stephenstarkie.gitlabtodos.settings.AppSettings
 import com.github.stephenstarkie.gitlabtodos.todo.GitLabIssueReferenceParser
 import com.github.stephenstarkie.gitlabtodos.toolWindow.GitLabIssueToolWindowService
+import com.github.stephenstarkie.gitlabtodos.toolWindow.JcefSupport
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.ui.jcef.JBCefApp
 
 object OpenGitLabIssueInIdeHandler {
     fun isAvailable(editor: Editor): Boolean =
@@ -40,14 +40,22 @@ object OpenGitLabIssueInIdeHandler {
             val issueUrl = "$projectUrl/-/issues/$issueIid"
 
             ApplicationManager.getApplication().invokeLater {
-                if (!JBCefApp.isSupported()) {
-                    showError(project, "The embedded IDE browser is not available in this IDE runtime.")
+                if (!JcefSupport.isAvailable()) {
+                    showJcefUnavailableError(project)
                     return@invokeLater
                 }
 
-                project.service<GitLabIssueToolWindowService>().openIssue(issueIid, issueUrl)
+                try {
+                    project.service<GitLabIssueToolWindowService>().openIssue(issueIid, issueUrl)
+                } catch (_: LinkageError) {
+                    showJcefUnavailableError(project)
+                }
             }
         }
+    }
+
+    private fun showJcefUnavailableError(project: Project) {
+        showError(project, "The embedded IDE browser is not available in this IDE runtime.")
     }
 
     private fun showError(project: Project, message: String) {

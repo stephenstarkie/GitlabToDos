@@ -1,0 +1,7 @@
+<idea-plugin>
+    <!--
+        The optional descriptor establishes JCEF plugin classloader visibility in Rider 2026.2.
+        JCEF-dependent registrations remain in the main descriptor for Rider 2026.1, where the
+        same API is supplied by the platform rather than a separately declared plugin.
+    -->
+</idea-plugin>

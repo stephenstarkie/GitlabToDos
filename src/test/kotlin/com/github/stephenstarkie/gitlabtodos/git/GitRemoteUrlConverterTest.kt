@@ -5,6 +5,14 @@ import org.junit.Test
 
 class GitRemoteUrlConverterTest {
     @Test
+    fun removesCredentialsAndQueryFromPermalinks() {
+        assertEquals(
+            "https://example.org:8443/team/project",
+            GitRemoteUrlConverter.toWebProjectUrl("https://user:secret@example.org:8443/team/project.git?token=test", null),
+        )
+    }
+
+    @Test
     fun convertsHttpsRemote() {
         assertEquals(
             "https://gitlab.example.com/group/project",
